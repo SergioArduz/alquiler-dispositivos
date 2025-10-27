@@ -1,0 +1,322 @@
+<!--index.html-->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sistema de Préstamo de Equipos</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Centro de Cómputo • Préstamos</h1>
+    <nav class="tabs">
+      <button data-tab="dashboard" class="active">Dashboard</button>
+      <button data-tab="equipos">Equipos</button>
+      <button data-tab="usuarios">Usuarios</button>
+      <button data-tab="prestamos">Préstamos</button>
+      <button data-tab="reservas">Reservas</button>
+      <button data-tab="sanciones">Sanciones</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab active">
+      <div class="cards">
+        <article class="card">
+          <h3>Equipos disponibles</h3>
+          <p id="kpi-disponibles" class="kpi">0</p>
+        </article>
+        <article class="card">
+          <h3>Préstamos activos</h3>
+          <p id="kpi-prestamos" class="kpi">0</p>
+        </article>
+        <article class="card">
+          <h3>Reservas de hoy</h3>
+          <p id="kpi-reservas" class="kpi">0</p>
+        </article>
+        <article class="card warn">
+          <h3>Préstamos vencidos</h3>
+          <p id="kpi-vencidos" class="kpi">0</p>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <canvas id="chartEquipos" height="180"></canvas>
+        <canvas id="chartDemanda" height="180"></canvas>
+      </div>
+
+      <div class="panel">
+        <h3>Alertas rápidas</h3>
+        <ul id="alertas"></ul>
+      </div>
+    </section>
+
+    <!-- EQUIPOS -->
+    <section id="tab-equipos" class="tab">
+      <div class="panel">
+        <h2>Registro / Edición de equipo</h2>
+        <form id="form-equipo" autocomplete="off">
+          <input type="hidden" name="id" />
+          <div class="grid-3">
+            <label>Código inventario
+              <input name="codigo" maxlength="20" required />
+            </label>
+            <label>Tipo
+              <select name="tipo" required>
+                <option value="">—</option>
+                <option>Laptop</option><option>Tablet</option>
+                <option>Proyector</option><option>Cámara</option><option>Otro</option>
+              </select>
+            </label>
+            <label>Marca y modelo
+              <input name="marcaModelo" maxlength="60" required />
+            </label>
+            <label>Estado físico
+              <select name="estadoFisico" required>
+                <option>Excelente</option><option>Bueno</option>
+                <option>Regular</option><option>Malo</option>
+              </select>
+            </label>
+            <label>Disponibilidad
+              <select name="disponibilidad" required>
+                <option>Disponible</option><option>Prestado</option>
+                <option>Reservado</option><option>En mantenimiento</option>
+              </select>
+            </label>
+            <label>Accesorios
+              <input name="accesorios" placeholder="cargador, mouse, case..." />
+            </label>
+          </div>
+          <label>Especificaciones técnicas
+            <textarea name="especificaciones" rows="2"></textarea>
+          </label>
+          <label>Observaciones
+            <textarea name="observaciones" rows="2"></textarea>
+          </label>
+          <div class="actions">
+            <button class="primary" type="submit">Guardar</button>
+            <button type="reset" data-clear>Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Buscar y filtrar</h3>
+        <div class="filters">
+          <input id="eq-search" placeholder="Buscar por código, tipo, marca…" />
+          <select id="eq-filter-tipo">
+            <option value="">Tipo (todos)</option>
+            <option>Laptop</option><option>Tablet</option><option>Proyector</option>
+            <option>Cámara</option><option>Otro</option>
+          </select>
+          <select id="eq-filter-disp">
+            <option value="">Disponibilidad (todas)</option>
+            <option>Disponible</option><option>Prestado</option>
+            <option>Reservado</option><option>En mantenimiento</option>
+          </select>
+        </div>
+        <table class="table" id="tbl-equipos"></table>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section id="tab-usuarios" class="tab">
+      <div class="panel">
+        <h2>Registro / Edición de usuario</h2>
+        <form id="form-usuario" autocomplete="off">
+          <input type="hidden" name="id" />
+          <div class="grid-3">
+            <label>Código único
+              <input name="codigo" required maxlength="20" />
+            </label>
+            <label>Nombre completo
+              <input name="nombre" required />
+            </label>
+            <label>Tipo de usuario
+              <select name="tipo" required>
+                <option>Estudiante</option><option>Docente</option><option>Administrativo</option>
+              </select>
+            </label>
+            <label>Carrera/Departamento
+              <input name="dependencia" required />
+            </label>
+            <label>Email
+              <input name="email" type="email" required />
+            </label>
+            <label>Teléfono
+              <input name="telefono" pattern="[0-9 +()-]{6,}" required />
+            </label>
+            <label>Estado
+              <select name="estado" required>
+                <option>Activo</option><option>Bloqueado</option><option>Sancionado</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions">
+            <button class="primary">Guardar</button>
+            <button type="reset" data-clear>Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Buscar</h3>
+        <div class="filters">
+          <input id="us-search" placeholder="Buscar por código o nombre…" />
+          <select id="us-filter-tipo">
+            <option value="">Tipo (todos)</option>
+            <option>Estudiante</option><option>Docente</option><option>Administrativo</option>
+          </select>
+          <select id="us-filter-estado">
+            <option value="">Estado (todos)</option>
+            <option>Activo</option><option>Bloqueado</option><option>Sancionado</option>
+          </select>
+        </div>
+        <table class="table" id="tbl-usuarios"></table>
+      </div>
+    </section>
+
+    <!-- PRÉSTAMOS -->
+    <section id="tab-prestamos" class="tab">
+      <div class="panel">
+        <h2>Nuevo préstamo / Devolución</h2>
+        <form id="form-prestamo" autocomplete="off">
+          <input type="hidden" name="id" />
+          <div class="grid-3">
+            <label>Usuario (código)
+              <input name="usuarioCodigo" required />
+            </label>
+            <label>Equipo (código inventario)
+              <input name="equipoCodigo" required />
+            </label>
+            <label>Fecha y hora préstamo
+              <input type="datetime-local" name="fechaInicio" required />
+            </label>
+            <label>Fecha y hora devolución esperada
+              <input type="datetime-local" name="fechaFin" required />
+            </label>
+            <label>Propósito
+              <input name="proposito" required />
+            </label>
+            <label>Accesorios entregados
+              <input name="accesorios" placeholder="cargador, mouse…" />
+            </label>
+          </div>
+          <label>Observaciones
+            <textarea name="observaciones" rows="2"></textarea>
+          </label>
+          <div class="actions">
+            <button class="primary" type="submit">Confirmar préstamo</button>
+            <button type="button" id="btn-devolver">Registrar devolución</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Préstamos activos</h3>
+        <div class="filters">
+          <input id="pr-search" placeholder="Buscar por usuario/equipo…" />
+          <select id="pr-filter-estado">
+            <option value="">Estado (todos)</option>
+            <option>Activo</option>
+            <option>Vencido</option>
+            <option>Devuelto</option>
+          </select>
+        </div>
+        <table class="table" id="tbl-prestamos"></table>
+      </div>
+    </section>
+
+    <!-- RESERVAS -->
+    <section id="tab-reservas" class="tab">
+      <div class="panel">
+        <h2>Nueva reserva</h2>
+        <form id="form-reserva" autocomplete="off">
+          <input type="hidden" name="id" />
+          <div class="grid-3">
+            <label>Tipo de equipo
+              <select name="tipo" required>
+                <option>Laptop</option><option>Tablet</option><option>Proyector</option><option>Cámara</option><option>Otro</option>
+              </select>
+            </label>
+            <label>Usuario (código)
+              <input name="usuarioCodigo" required />
+            </label>
+            <label>Fecha y hora deseada
+              <input type="datetime-local" name="fecha" required />
+            </label>
+            <label>Duración estimada (horas)
+              <input type="number" name="duracion" min="1" max="72" required />
+            </label>
+            <label>Propósito
+              <input name="proposito" required />
+            </label>
+          </div>
+          <div class="actions">
+            <button class="primary">Crear reserva</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Reservas</h3>
+        <div class="filters">
+          <input id="rs-search" placeholder="Buscar por usuario/tipo…" />
+          <button id="rs-convert" class="ghost">Convertir a préstamo</button>
+          <button id="rs-cancel" class="ghost">Cancelar</button>
+        </div>
+        <table class="table" id="tbl-reservas"></table>
+      </div>
+    </section>
+
+    <!-- SANCIONES -->
+    <section id="tab-sanciones" class="tab">
+      <div class="panel">
+        <h2>Registrar sanción</h2>
+        <form id="form-sancion" autocomplete="off">
+          <input type="hidden" name="id" />
+          <div class="grid-3">
+            <label>Usuario (código)
+              <input name="usuarioCodigo" required />
+            </label>
+            <label>Motivo
+              <select name="motivo" required>
+                <option>Retraso en devolución</option>
+                <option>Daño al equipo</option>
+                <option>Pérdida de accesorios</option>
+              </select>
+            </label>
+            <label>Bloqueo (días)
+              <input type="number" name="bloqueoDias" min="1" max="90" required />
+            </label>
+            <label>Monto de multa (Bs)
+              <input type="number" name="multa" min="0" step="0.5" />
+            </label>
+          </div>
+          <div class="actions">
+            <button class="primary">Guardar sanción</button>
+            <button type="button" id="sn-levantar">Levantar sanción</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Historial</h3>
+        <div class="filters">
+          <input id="sn-search" placeholder="Buscar por usuario…" />
+        </div>
+        <table class="table" id="tbl-sanciones"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">© 2025 • Proyecto final • LocalStorage</footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
